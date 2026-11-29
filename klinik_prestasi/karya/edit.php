@@ -1,5 +1,6 @@
 <?php
 include '../config/db.php';
+require_once '../config/audit.php';
 include '../layout/header.php';
 wajibRole(['admin', 'mahasiswa']);
 
@@ -37,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
 
     if ($update) {
+        catatAuditLog($conn, 'UPDATE_KARYA', 'KARYA', $id, "Memperbarui karya $id");
         echo "<script>alert('Data karya berhasil diperbarui!'); window.location='index.php';</script>";
         exit;
     } else {

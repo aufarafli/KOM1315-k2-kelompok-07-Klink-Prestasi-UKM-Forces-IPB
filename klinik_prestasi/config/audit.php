@@ -21,16 +21,13 @@ function catatAuditLog(
     $nama_user = $override_nama ?? (isset($_SESSION['nama']) ? trim((string)$_SESSION['nama']) : 'Guest');
     $role_user = $override_role ?? (isset($_SESSION['role']) ? strtolower(trim((string)$_SESSION['role'])) : 'guest');
 
-    $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-    if (strpos($ip, ',') !== false) {
-        $ip = trim(explode(',', $ip)[0]);
-    }
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 
     $query = "
         INSERT INTO public.audit_log 
             (id_user, nama_user, role_user, aksi, modul, target_id, keterangan, ip_address, waktu_kejadian)
         VALUES 
-            ($1, $2, $3, $4, $5, $6, $7, $8, (NOW() AT TIME ZONE 'Asia/Jakarta'))
+            ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
     ";
 
     @pg_query_params($conn, $query, [

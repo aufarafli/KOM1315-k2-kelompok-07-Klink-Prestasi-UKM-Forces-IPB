@@ -1,6 +1,7 @@
 <?php
 include '../config/db.php';
 include '../layout/header.php';
+wajibRole(['admin', 'mentor']);
 ?>
 
 <h2>Data Laporan Review</h2>

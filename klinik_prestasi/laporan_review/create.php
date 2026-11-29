@@ -1,5 +1,7 @@
 <?php
 include '../config/db.php';
+require_once __DIR__ . '/../config/auth.php';
+wajibRole(['admin', 'mentor']);
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $id_laporan = $_POST['id_laporan'];

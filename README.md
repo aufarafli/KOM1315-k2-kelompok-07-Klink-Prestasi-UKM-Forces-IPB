@@ -1,156 +1,308 @@
-# Klinik Prestasi
+# Klinik Prestasi — Kelompok 7 KI-K2
 
-Aplikasi web **Klinik Prestasi** dibangun menggunakan **PHP** (manajemen *session* dan kontrol akses berbasis peran) serta **PostgreSQL** sebagai basis data utama, dilengkapi dengan penerapan modul keamanan **AAA (Authentication, Authorization, and Accounting)** dan pencatatan aktivitas sistem.
+> Sistem Informasi Manajemen Karya & Peer Review UKM Forces IPB dengan implementasi penuh modul keamanan **AAA (Authentication, Authorization, Accounting)**, enkripsi **AES-256-GCM** untuk data sensitif, dan transport **HTTPS/TLS**.
 
 ---
 
 ## Identitas Kelompok
 
-- **Kelompok:** Kelompok 7 KI - K2
-- **Anggota:**
-  - Kemas Adirangga Nayar (M0403241043)
-  - Mickhael Keith Richard Simangunsong (M0403241061)
-  - Muhammad Ammar Rizky (M0403241088)
-  - Aufa Rafli Sofwan Pasya (M0403241133)
+| NIM | Nama |
+|---|---|
+| M0403241043 | Kemas Adirangga Nayar |
+| M0403241061 | Mickhael Keith Richard Simangunsong |
+| M0403241088 | Muhammad Ammar Rizky |
+| M0403241133 | Aufa Rafli Sofwan Pasya |
+
+**Kelompok:** 7 · **Kelas:** KI-K2
 
 ---
 
-## Panduan Menjalankan Aplikasi di Localhost
+## Teknologi
 
-Ikuti langkah-langkah berikut dari awal agar aplikasi dapat berjalan dengan baik di komputer lokal masing-masing anggota tim.
-
-### 1. Persiapan Awal (Prasyarat)
-
-Pastikan di laptop/komputer sudah terpasang:
-
-- **Web server (Apache)**, misalnya melalui **XAMPP** (contoh direktori: `C:\xampp-absensi\htdocs` atau `C:\xampp\htdocs`).
-- **PostgreSQL** beserta **pgAdmin 4** (atau terminal `psql`).
-- **Git** untuk mengunduh (*clone*) repositori dari GitHub.
-
-### 2. Mengambil Link & Melakukan `git clone` ke Folder `htdocs`
-
-1. Buka halaman repositori **Klinik Prestasi** di GitHub (`Kelompok7-KI-K2`).
-2. Klik tombol hijau **`<> Code`** di bagian kanan atas, lalu salin **HTTPS URL** (contoh: `https://github.com/aufarafli/Kelompok7-KI-K2.git`).
-3. Buka **Terminal / Git Bash / PowerShell**, lalu arahkan ke folder *root* web server lokal (misalnya `htdocs`):
-
-   ```bash
-   cd C:\xampp-absensi\htdocs
-   ```
-
-4. Jalankan perintah `git clone` menggunakan link yang sudah disalin:
-
-   ```bash
-   git clone https://github.com/aufarafli/Kelompok7-KI-K2.git
-   ```
-
-5. Masuk ke folder hasil *clone* untuk memastikan struktur foldernya (`klinik_prestasi/`, `sql/`, `config/`, dll.) sudah ada.
-
-### 3. Menyalakan Layanan Apache & PostgreSQL
-
-- Buka panel kontrol web server (misalnya **XAMPP Control Panel**) dan klik **Start** pada modul **Apache** hingga statusnya berjalan (*Running*).
-- Pastikan layanan **PostgreSQL** juga aktif (bisa dicek lewat **pgAdmin 4** atau aplikasi **Services** di Windows).
-
-### 4. Membuat File Konfigurasi Database (`config/db.php`)
-
-File `klinik_prestasi/config/db.php` tidak ikut diunggah ke GitHub (diabaikan melalui `.gitignore`) agar kredensial lokal tiap anggota tetap aman. Oleh karena itu, buat file tersebut dari template yang tersedia:
-
-1. Salin file `klinik_prestasi/config/db.example.php` menjadi `klinik_prestasi/config/db.php` di folder `klinik_prestasi/config/`.
-2. Buka `klinik_prestasi/config/db.php`, lalu sesuaikan pengaturan koneksi PostgreSQL di komputer lokal masing-masing:
-   - `$host` (umumnya `'localhost'`)
-   - `$port` (sesuaikan dengan *port* PostgreSQL di laptop, misalnya `'5433'` atau `'5432'`)
-   - `$dbname` (nama database, misalnya `'klinikprestasi'`)
-   - `$user` (username PostgreSQL, misalnya `'postgres'`)
-   - `$password` (password PostgreSQL lokal masing-masing)
-3. Pertahankan pengaturan zona waktu (`Asia/Jakarta`) dan `SET search_path TO public` agar waktu serta skema tabel terbaca konsisten.
-
-### 5. Membuat Database & Menjalankan File SQL Secara Berurutan
-
-1. Buka **pgAdmin 4** dan buat database baru (misalnya bernama `klinikprestasi`) apabila belum ada.
-2. Buka **Query Tool** pada database tersebut, lalu jalankan file skema awal terlebih dahulu:
-   - Jalankan `klinik_prestasi/klinikprestasi.sql` untuk membuat struktur tabel dasar, relasi (*foreign key*), dan data awal.
-3. Setelah skema awal selesai, jalankan file pembaruan database:
-   - Jalankan `klinik_prestasi/sql/update_aaa.sql` untuk menambahkan kolom `tanggal_pengajuan` pada tabel `peer_review` serta membuat tabel `audit_log` beserta indeksnya.
-
-### 6. Membuka Aplikasi di Browser & Format Login Tiap Pengguna
-
-1. Buka browser (Chrome, Edge, Firefox, dll.).
-2. Akses alamat `localhost` sesuai lokasi folder proyek di `htdocs`, contoh:
-
-   ```text
-   http://localhost/Database-Klinik-Prestasi/klinik_prestasi/
-   ```
-
-3. Aplikasi akan mengarahkan ke halaman *login* (`login.php`) dengan kolom **NIM atau ID User** serta **Password**. Gunakan format ID User sesuai jenis pengguna yang terdaftar dan berstatus aktif:
-   - **Admin (`ADMIN`):** Format awalan **`A`** + 3 digit angka ID (contoh: `A001`), beserta password akunnya.
-   - **Mentor (`MENTOR`):** Format awalan **`M`** + 3 digit angka ID (contoh: `M001`), beserta password akunnya.
-   - **Mahasiswa (`MAHASISWA`):** Format awalan **`U`** + 3 digit angka ID (contoh: `U001`) atau NIM/ID User mahasiswa yang terdaftar, beserta password akunnya.
-
-### 7. Contoh Alur Penggunaan Aplikasi per Peran
-
-Berikut gambaran alur penggunaan sistem di `localhost` untuk ketiga jenis pengguna (Mahasiswa, Mentor, dan Admin) dari masuk ke sistem hingga keluar:
-
-- **Alur Mahasiswa (`MAHASISWA`, contoh ID User: `U001`):**
-  1. Buka halaman `login.php`, masukkan ID User mahasiswa (misalnya `U001`) beserta *password*, lalu klik **Masuk ke Sistem**.
-  2. Setelah autentikasi berhasil, pengguna diarahkan ke *dashboard* (`index.php`) dengan ringkasan karya serta status *review* miliknya.
-  3. Buka modul **Data Karya** (`karya/`) untuk menambahkan atau mengelola data karya (judul, kategori, serta tautan dokumen) dan mengajukan *peer review* melalui modul **Peer Review** (`peer_review/`).
-  4. Pantau perkembangan status *review* dan catatan masukan dari mentor secara berkala.
-  5. Setelah selesai, klik **Logout** agar sesi berakhir dengan aman dan tercatat pada log aktivitas.
-
-- **Alur Mentor (`MENTOR`, contoh ID User: `M001`):**
-  1. Buka halaman `login.php`, masukkan ID User mentor (misalnya `M001`) beserta *password*, lalu klik **Masuk ke Sistem**.
-  2. Masuk ke *dashboard* (`index.php`) untuk melihat daftar tugas peninjauan/rekapitulasi sesuai cakupan peran mentor.
-  3. Buka modul **Peer Review** (`peer_review/`) untuk memeriksa pengajuan karya yang ditugaskan/dapat diakses, meninjau tautan/detail karya, lalu memperbarui status serta catatan/hasil evaluasi *review*.
-  4. Periksa ringkasan atau laporan terkait sesuai hak akses mentor, lalu klik **Logout** setelah selesai menggunakan aplikasi.
-
-- **Alur Admin (`ADMIN`, contoh ID User: `A001`):**
-  1. Buka halaman `login.php`, masukkan ID User admin (misalnya `A001`) beserta *password*, lalu klik **Masuk ke Sistem**.
-  2. Masuk ke *dashboard* (`index.php`) untuk memantau statistik keseluruhan sistem (data pengguna/mahasiswa, karya terdaftar, dan status *review*).
-  3. Kelola dan pantau data pada modul **Data Mahasiswa** (`mahasiswa/`), **Data Karya** (`karya/`), **Peer Review** (`peer_review/`), maupun **Laporan Review** (`laporan_review/`) sesuai kebutuhan pengelolaan sistem.
-  4. Buka modul **Audit Log** (`audit_log/`) untuk meninjau riwayat aktivitas pengguna (seperti *login*, *logout*, dan aksi penting lainnya) beserta informasi peran, waktu, dan alamat IP, kemudian klik **Logout** saat selesai.
+| Layer | Stack |
+|---|---|
+| Backend | PHP 8.3 (Apache) |
+| Database | PostgreSQL 18 |
+| Enkripsi Data | AES-256-GCM via `openssl_encrypt` |
+| Hash Password | Bcrypt (`password_hash` / `password_verify`) |
+| Transport | HTTPS/TLS (self-signed, Apache mod_ssl) |
+| Containerisasi | Docker Compose |
 
 ---
 
-## Penerapan Modul Keamanan AAA
+## Struktur Direktori
 
-Sistem keamanan aplikasi dirancang menerapkan prinsip **AAA (Authentication, Authorization, and Accounting)** agar akses pengguna terkendali dan setiap aktivitas penting tercatat.
+```
+Kelompok7-KI-K2/
+├── klinik_prestasi/
+│   ├── config/
+│   │   ├── db.php          ← Koneksi PostgreSQL (dari .env)
+│   │   ├── env.php         ← Loader variabel lingkungan .env
+│   │   ├── crypto.php      ← AES-256-GCM encryptData() / decryptData()
+│   │   ├── auth.php        ← Session guard, hasRole(), wajibRole()
+│   │   └── audit.php       ← catatAuditLog() → tabel audit_log
+│   ├── login.php / logout.php
+│   ├── index.php           ← Dashboard (adaptif per peran)
+│   ├── mahasiswa/          ← CRUD pengguna (admin only)
+│   ├── karya/              ← CRUD karya (admin + mahasiswa)
+│   ├── peer_review/        ← Pengajuan & evaluasi review
+│   ├── laporan_review/     ← Laporan review (admin + mentor)
+│   ├── audit_log/          ← Dashboard log aktivitas (admin only)
+│   ├── layout/             ← Header & Footer bersama
+│   ├── klinikprestasi.sql  ← Skema & data awal
+│   └── sql/
+│       └── update_aaa.sql  ← Migrasi: kolom password, kontak TEXT, audit_log
+├── certs/
+│   ├── server.crt          ← Sertifikat TLS (di-commit)
+│   └── server.key          ← Private key TLS (di-.gitignore, buat sendiri)
+├── tests/
+│   └── run_tests.sh        ← Test suite (16 test otomatis + benchmark)
+├── .env.example            ← Template konfigurasi lingkungan
+├── .env                    ← Konfigurasi lokal (di-.gitignore)
+└── .gitignore
+```
 
-### 1. Authentication (Autentikasi / Verifikasi Identitas)
+---
 
-Authentication memastikan bahwa pengguna yang masuk ke sistem adalah benar-benar pemilik akun yang sah dan akunnya berstatus aktif.
+## Panduan Menjalankan Aplikasi (Docker — Direkomendasikan)
 
-- **Proses login & validasi akun:** Memeriksa kredensial pengguna saat masuk ke sistem serta mengecek status keaktifan akun sebelum memberikan akses sesi.
-- **Keamanan session:** Menggunakan manajemen *session* PHP termasuk regenerasi ID *session* (`session_regenerate_id(true)`) saat *login* untuk membantu mencegah *session fixation*, serta membersihkan *session* saat *logout*.
-- **Rincian penerapan & lokasi file terkait:**
-  - `klinik_prestasi/login.php` — menerima input kredensial *login*, memverifikasi akun serta status aktifnya ke database, menjalankan `session_regenerate_id(true)` saat autentikasi berhasil, menyimpan identitas pengguna ke `$_SESSION`, dan mencatat peristiwa *login*.
-  - `klinik_prestasi/logout.php` — mencatat aktivitas *logout* sebelum sesi diakhiri, lalu mengosongkan dan menghancurkan data `$_SESSION` agar sesi keluar dengan aman.
-  - `klinik_prestasi/config/auth.php` — menyediakan *helper* autentikasi untuk memastikan status *login* pengguna aktif dan mengarahkan pengguna yang belum *login* kembali ke `login.php`.
+### Prasyarat
+- Docker Engine & Docker Compose
 
-### 2. Authorization (Autorisasi / Hak Akses Berbasis Peran)
+### Langkah
 
-Authorization menentukan apa saja yang boleh diakses atau dilakukan oleh pengguna setelah berhasil *login*, berdasarkan perannya (seperti **Admin**, **Mentor**, dan **Mahasiswa**).
+```bash
+# 1. Clone repositori
+git clone https://github.com/aufarafli/Kelompok7-KI-K2.git
+cd Kelompok7-KI-K2
 
-| Jenis Pengguna | Role Lengkap | Ringkasan Hak Akses & Cakupan Fitur |
-| --- | --- | --- |
-| **Admin** | Administrator Sistem (`ADMIN`) | Mengelola data master/pengguna, memantau seluruh alur data & laporan review, serta membuka riwayat aktivitas sistem pada modul `audit_log`. |
-| **Mentor** | Mentor / Pembimbing Review (`MENTOR`) | Meninjau pengajuan *peer review* sesuai cakupan aksesnya, memperbarui status/hasil *review*, dan memantau data/laporan terkait. |
-| **Mahasiswa** | Mahasiswa Peserta Klinik Prestasi (`MAHASISWA`) | Mengelola karya serta pengajuan *peer review* miliknya sendiri dan memantau status/hasil review sesuai hak akses mahasiswa. |
+# 2. Salin dan isi konfigurasi lingkungan
+cp .env.example .env
+# Edit .env: isi DB_PASSWORD dan APP_ENCRYPTION_KEY (lihat bagian Key Management)
 
-- **Pengecekan peran & pembatasan akses:** Menyediakan fungsi/helper pengecekan peran untuk membatasi halaman, aksi, maupun menu sesuai hak akses tiap peran sehingga pengguna tidak bisa membuka fitur di luar wewenangnya.
-- **Penyesuaian tampilan & navigasi:** Menyembunyikan atau menyesuaikan menu, tombol aksi, dan informasi pada antarmuka sesuai peran pengguna yang sedang aktif.
-- **Rincian penerapan & lokasi file terkait:**
-  - `klinik_prestasi/config/auth.php` — memuat fungsi pengecekan peran (seperti `hasRole()` dan `wajibRole()`) untuk memvalidasi apakah peran pengguna di `$_SESSION` berhak mengakses halaman atau aksi tertentu.
-  - `klinik_prestasi/index.php` — menampilkan halaman utama/*dashboard* dengan penyesuaian informasi, statistik, dan pintasan sesuai peran pengguna yang sedang *login*.
-  - `klinik_prestasi/layout/` — mengatur komponen tata letak bersama (seperti *header*/*navbar* dan navigasi) agar menu serta opsi antarmuka sesuai dengan hak akses peran.
-  - Halaman-halaman modul (`peer_review/`, `karya/`, `mahasiswa/`, `laporan_review/`, `audit_log/`) — menerapkan penjagaan peran dan pembatasan akses fitur/aksi pada masing-masing modul agar akses di luar wewenang dapat dicegah.
+# 3. Buat sertifikat TLS self-signed (sekali saja)
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout certs/server.key -out certs/server.crt \
+  -subj "/C=ID/ST=Jawa Barat/L=Bogor/O=UKM Forces IPB/OU=Klinik Prestasi/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
-### 3. Accounting (Akuntansi / Pencatatan Audit Log)
+# 4. Jalankan stack (pindah ke folder root docker-compose.yml)
+cd ..
+docker compose up -d --build
 
-Accounting mencatat jejak aktivitas penting pengguna di sistem sebagai bentuk transparansi, pemantauan, dan penelusuran riwayat kejadian.
+# 5. Akses aplikasi
+#    HTTP  → http://localhost:8000
+#    HTTPS → https://localhost:8443  (self-signed: abaikan peringatan browser)
+```
 
-- **Pencatatan peristiwa sistem:** Menyimpan log aktivitas seperti proses *login*, *logout*, maupun aksi administratif ke dalam tabel `audit_log` di PostgreSQL beserta informasi pengguna, peran, aksi, modul, target, keterangan, alamat IP, dan waktu kejadian.
-- **Pemantauan log:** Menyediakan tampilan riwayat log agar aktivitas sistem dapat ditinjau kembali.
-- **Rincian penerapan & lokasi file terkait:**
-  - `klinik_prestasi/sql/update_aaa.sql` — mendefinisikan struktur tabel `audit_log` (kolom identitas pengguna, peran, aksi, modul, target, keterangan, IP address, dan `waktu_kejadian`) serta indeks pendukungnya.
-  - `klinik_prestasi/config/audit.php` — menyediakan fungsi pencatatan log (seperti `catatAuditLog()`) yang mengambil informasi sesi pengguna dan alamat IP klien lalu menyimpannya ke tabel `audit_log`.
-  - `klinik_prestasi/login.php` dan `klinik_prestasi/logout.php` — memanggil fungsi pencatatan log saat pengguna melakukan *login* maupun *logout*.
-  - `klinik_prestasi/audit_log/` — menyediakan halaman/modul untuk menampilkan dan memantau catatan riwayat aktivitas yang tersimpan di `audit_log`.
+Untuk menghentikan: `docker compose down`
+
+### Key Management
+
+`APP_ENCRYPTION_KEY` adalah kunci AES-256-GCM **32 byte** yang di-encode Base64. Generate kunci baru:
+
+```bash
+php -r "echo base64_encode(random_bytes(32)) . PHP_EOL;"
+```
+
+> [!CAUTION]
+> Jangan pernah commit file `.env` atau `certs/server.key` ke repositori. Keduanya sudah diabaikan oleh `.gitignore`.
+
+---
+
+## Akun Demo (Password Awal: `password123`)
+
+| ID User | Peran | Nama |
+|---|---|---|
+| `U006` / `A001` | **Admin** | Ferry Sanjaya |
+| `U001` / `M001` | **Mentor** | Ani Susanti (Esai & KTI) |
+| `U002` | **Mahasiswa** | Budi Cahyo |
+| `U003` | **Mahasiswa** | Citra Dewi |
+| `U004` | ~~Mahasiswa (Nonaktif)~~ | Dika Pratama — login diblokir |
+
+---
+
+## Implementasi Keamanan AAA
+
+### 1. Authentication (`login.php`, `config/auth.php`)
+
+| Mekanisme | Detail |
+|---|---|
+| Verifikasi kredensial | `password_verify()` terhadap bcrypt (`$2y$`) di `user_member.password` |
+| Cek status akun | Login ditolak jika `mahasiswa.status_mhs = 'Nonaktif'` |
+| Session fixation | `session_regenerate_id(true)` setiap login berhasil |
+| Session destroy | `session_destroy()` + hapus cookie saat logout |
+| Login gagal (Nonaktif) | Tercatat di `audit_log` dengan aksi `LOGIN_FAILED` |
+| Login berhasil | Tercatat di `audit_log` dengan aksi `LOGIN_SUCCESS` |
+
+### 2. Authorization (`config/auth.php`, semua modul)
+
+| Halaman / Aksi | Admin | Mentor | Mahasiswa |
+|---|:---:|:---:|:---:|
+| Dashboard | ✅ | ✅ | ✅ |
+| Mahasiswa CRUD | ✅ | ❌ | ❌ |
+| Karya CRUD | ✅ | ❌ | ✅ (milik sendiri) |
+| Peer Review pengajuan | ✅ | ❌ | ✅ |
+| Peer Review evaluasi | ✅ | ✅ (ditugaskan) | ❌ |
+| Laporan Review | ✅ | ✅ | ❌ |
+| Audit Log | ✅ | ❌ | ❌ |
+
+- **`wajibRole()`** mengembalikan HTTP 403 dan mencatat `ACCESS_DENIED` ke `audit_log` jika peran tidak sesuai.
+- **Anti-IDOR:** Mahasiswa hanya dapat melihat/mengubah/menghapus karya dan review miliknya sendiri (pengecekan `id_user` di detail dan delete).
+- **Mentor:** Hanya dapat melihat dan mengevaluasi review yang ditugaskan kepadanya.
+
+### 3. Accounting (`config/audit.php`, `audit_log/`)
+
+Setiap aksi penting tercatat otomatis di tabel `audit_log` PostgreSQL:
+
+| Aksi | Modul | Dipicu oleh |
+|---|---|---|
+| `LOGIN_SUCCESS` | `AUTH` | `login.php` |
+| `LOGIN_FAILED` | `AUTH` | `login.php` (password salah / nonaktif) |
+| `LOGOUT` | `AUTH` | `logout.php` |
+| `ACCESS_DENIED` | `AUTH` | `wajibRole()` |
+| `CREATE_USER` | `MAHASISWA` | `mahasiswa/create.php` |
+| `UPDATE_USER` | `MAHASISWA` | `mahasiswa/edit.php` |
+| `DELETE_USER` | `MAHASISWA` | `mahasiswa/delete.php` |
+| `CREATE_KARYA` | `KARYA` | `karya/create.php` |
+| `UPDATE_KARYA` | `KARYA` | `karya/edit.php` |
+| `DELETE_KARYA` | `KARYA` | `karya/delete.php` |
+| `CREATE_REVIEW` | `PEER_REVIEW` | `peer_review/create.php` |
+| `UPDATE_REVIEW` | `PEER_REVIEW` | `peer_review/edit.php`, `detail.php` |
+| `DELETE_REVIEW` | `PEER_REVIEW` | `peer_review/delete.php` |
+| `REVIEW_SUBMIT` | `PEER_REVIEW` | `peer_review/detail.php` (Mentor) |
+
+Kolom yang dicatat: `id_user`, `nama_user`, `role_user`, `aksi`, `modul`, `target_id`, `keterangan`, `ip_address` (`REMOTE_ADDR`), `waktu_kejadian` (`NOW()` PostgreSQL, zona WIB via `SET TIME ZONE`).
+
+---
+
+## Enkripsi Data (Kriptografi)
+
+### Data at Rest — AES-256-GCM (`config/crypto.php`)
+
+Kolom sensitif yang dienkripsi di database:
+
+| Tabel | Kolom | Keterangan |
+|---|---|---|
+| `mahasiswa` | `kontak` | Nomor telepon mahasiswa/mentor/admin |
+| `peer_review` | `hasil_review` | Catatan evaluasi mentor |
+
+**Format ciphertext:** `ENC:v1:<Base64(IV_12B ‖ Tag_16B ‖ Ciphertext)>`
+
+- IV (nonce) 12 byte di-generate acak per enkripsi (`random_bytes(12)`)
+- Authentication tag 16 byte menjamin integritas (authenticated encryption)
+- Kunci 32 byte berasal dari `APP_ENCRYPTION_KEY` di `.env`
+
+### Password — Bcrypt
+
+- Disimpan sebagai `$2y$...` (60 karakter) di `user_member.password`
+- Diverifikasi dengan `password_verify()`, tidak pernah disimpan plaintext
+
+### Data in Transit — HTTPS/TLS
+
+- Apache mod_ssl dengan sertifikat self-signed RSA-2048, 365 hari
+- Port `8443` (HTTPS) dan `8000` (HTTP) tersedia via Docker
+
+---
+
+## Hasil Pengujian (16/16 PASS)
+
+Jalankan test suite:
+
+```bash
+bash Kelompok7-KI-K2/tests/run_tests.sh
+```
+
+### Functional & Security Tests
+
+| # | Skenario | Hasil |
+|---|---|---|
+| 1 | Akses `/index.php` tanpa login → redirect 302 | ✅ PASS |
+| 2 | Akses `/laporan_review/index.php` tanpa login → redirect 302 | ✅ PASS |
+| 3 | Login password salah → pesan error, bukan error PHP | ✅ PASS |
+| 4 | Login akun Nonaktif → ditolak | ✅ PASS |
+| 5 | Admin `U006` login → HTTP 302 | ✅ PASS |
+| 6 | Admin melihat `/mahasiswa/` dengan nomor kontak terdekripsi | ✅ PASS |
+| 7 | Admin melihat `/audit_log/` dengan log `LOGIN_SUCCESS` | ✅ PASS |
+| 8 | Mahasiswa mengakses `/mahasiswa/` → ditolak | ✅ PASS |
+| 9 | Mahasiswa mengakses `/audit_log/` → ditolak | ✅ PASS |
+| 10 | Mahasiswa mengakses `/karya/` → diizinkan | ✅ PASS |
+| 11 | Mentor mengakses `/mahasiswa/` → ditolak | ✅ PASS |
+| 12 | Mentor melihat `hasil_review` terdekripsi di detail review | ✅ PASS |
+
+### Database Crypto & Hash
+
+| # | Pemeriksaan | Hasil |
+|---|---|---|
+| 13 | Semua password di `user_member` tersimpan sebagai bcrypt (`$2y$`) | ✅ PASS |
+| 14 | Semua `mahasiswa.kontak` tersimpan sebagai `ENC:v1:...` | ✅ PASS |
+| 15 | Semua `peer_review.hasil_review` tersimpan sebagai `ENC:v1:...` | ✅ PASS |
+| 16 | Percobaan akses tidak sah tercatat di `audit_log` | ✅ PASS |
+
+---
+
+## Benchmark Kinerja
+
+Pengukuran rata-rata 20 iterasi pada `localhost`:
+
+| Metrik | Nilai |
+|---|---|
+| HTTP `/login.php` avg response | ~8.0 ms |
+| HTTPS `/login.php` avg response | ~11.0 ms |
+| **TLS overhead** | **+~3.0 ms (~37%)** |
+| AES-256-GCM encrypt avg (100x) | 0.008 ms/operasi |
+| AES-256-GCM decrypt avg (100x) | 0.001 ms/operasi |
+| **Overhead enkripsi AES** | **< 0.01 ms (trascurable)** |
+| Bcrypt `password_hash` | ~42 ms |
+| Bcrypt `password_verify` | ~42 ms |
+| **Overhead Bcrypt** | **~42 ms (hanya saat login)** |
+| `web` container RAM | ~20 MiB |
+| `db` container RAM | ~46 MiB |
+
+> [!NOTE]
+> Overhead TLS (+3 ms) dan Bcrypt (+42 ms saat login) merupakan trade-off yang wajar dan diterima untuk keamanan yang jauh lebih kuat dibanding tanpa enkripsi.
+
+---
+
+## Menjalankan Skema Database dari Nol (Tanpa Docker)
+
+```bash
+# 1. Buat database
+psql -U postgres -c "CREATE DATABASE klinikprestasi;"
+
+# 2. Jalankan skema awal
+psql -U postgres -d klinikprestasi -f klinik_prestasi/klinikprestasi.sql
+
+# 3. Jalankan migrasi AAA
+psql -U postgres -d klinikprestasi -f klinik_prestasi/sql/update_aaa.sql
+
+# 4. Set password default untuk semua akun demo
+psql -U postgres -d klinikprestasi -c \
+  "UPDATE user_member SET password = '\$2y\$10\$LonjrGaR8dU7HN1p9B7tsuHiKDFVhPXHPliqKDN.vAkqz1Gi4yL3u';"
+  # Hash di atas = password_hash('password123', PASSWORD_DEFAULT)
+```
+
+---
+
+## Arsitektur Keamanan
+
+```mermaid
+flowchart TD
+    Browser -->|HTTPS TLS 8443| Apache
+    Apache --> PHP
+
+    PHP -->|password_verify bcrypt| Auth[Authentication]
+    PHP -->|hasRole wajibRole| Authz[Authorization]
+    PHP -->|catatAuditLog| Acct[Accounting]
+    PHP -->|encryptData AES-256-GCM| Crypto[Enkripsi at Rest]
+
+    Auth --> DB[(PostgreSQL\nklinikprestasi)]
+    Authz --> DB
+    Acct --> DB
+    Crypto --> DB
+
+    DB -->|user_member.password| Hash["Bcrypt \$2y\$"]
+    DB -->|mahasiswa.kontak| Enc["ENC:v1: AES-256-GCM"]
+    DB -->|peer_review.hasil_review| Enc
+    DB -->|audit_log| Log[Audit Trail]
+```

@@ -1,6 +1,7 @@
 <?php
 include '../config/db.php';
 require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/audit.php';
 wajibRole(['admin', 'mahasiswa']);
 
 $id = trim($_GET['id'] ?? '');
@@ -41,6 +42,7 @@ $del = pg_query_params($conn, "DELETE FROM PEER_REVIEW WHERE ID_Review = $1", [$
 
 if ($del) {
     $pesan = hasRole('mahasiswa') ? 'Pengajuan review karya berhasil dibatalkan/dihapus!' : 'Jadwal review berhasil dihapus!';
+    catatAuditLog($conn, 'DELETE_REVIEW', 'PEER_REVIEW', $id, "Menghapus pengajuan review $id");
     echo "<script>alert('$pesan'); window.location='index.php';</script>";
 } else {
     $err = addslashes(pg_last_error($conn));

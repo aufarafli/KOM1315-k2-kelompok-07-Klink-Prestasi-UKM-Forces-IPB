@@ -1,5 +1,6 @@
 <?php
 include '../config/db.php';
+require_once '../config/audit.php';
 include '../layout/header.php';
 wajibRole(['admin', 'mahasiswa']);
 
@@ -51,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $res   = pg_query_params($conn, $query, array($id_karya, $id_user,$judul, $bidang,$file));
 
     if ($res) {
+        catatAuditLog($conn, 'CREATE_KARYA', 'KARYA', $id_karya, "Menambahkan karya $id_karya");
         echo "<script>alert('Karya berhasil ditambahkan dengan ID: $id_karya'); window.location='index.php';</script>";
     } else {
         echo "<div style='background:#fef2f2; color:#dc2626; padding:12px; border-radius:8px; margin-bottom:16px;'>Gagal: " . htmlspecialchars(pg_last_error($conn)) . "</div>";

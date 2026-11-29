@@ -1,5 +1,7 @@
 <?php
 include '../config/db.php';
+require_once '../config/crypto.php';
+require_once '../config/audit.php';
 include '../layout/header.php';
 wajibRole('admin');
 
@@ -45,7 +47,7 @@ if (!empty($data['id_admin'])) {
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $nama   = trim($_POST['nama']);
-    $kontak = trim($_POST['kontak']);
+    $kontak = encryptData(trim($_POST['kontak']));
     $status = $_POST['status'];
 
     pg_query($conn, "BEGIN");
@@ -64,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if ($update_mhs && $update_role) {
         pg_query($conn, "COMMIT");
+        catatAuditLog($conn, 'UPDATE_USER', 'MAHASISWA', $nim, "Memperbarui data $role_target ($nim)");
         echo "<script>alert('$judul_halaman berhasil diperbarui!'); window.location='index.php';</script>";
     } else {
         pg_query($conn, "ROLLBACK");
@@ -98,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <input type="text" value="<?= htmlspecialchars($data['nim']) ?>" disabled>
 
         <label>Kontak</label>
-        <input type="text" name="kontak" value="<?= htmlspecialchars($data['kontak']) ?>" required>
+        <input type="text" name="kontak" value="<?= htmlspecialchars(decryptData($data['kontak'])) ?>" required>
 
         <label><?= $label_status ?></label>
         <select name="status">

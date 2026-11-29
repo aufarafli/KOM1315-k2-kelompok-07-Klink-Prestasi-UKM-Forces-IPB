@@ -2,7 +2,15 @@
 -- Dokumentasi Perubahan Database Klinik Prestasi (AAA & Peer Review)
 -- ==========================================
 
--- 1. Penambahan kolom tanggal_pengajuan pada tabel peer_review
+-- 1. Penambahan kolom password pada tabel user_member untuk autentikasi
+ALTER TABLE public.user_member
+ADD COLUMN IF NOT EXISTS password VARCHAR(255);
+
+-- 1b. Perluasan kolom kontak pada tabel mahasiswa agar menampung ciphertext AES-256-GCM
+ALTER TABLE public.mahasiswa
+ALTER COLUMN kontak TYPE TEXT;
+
+-- 2. Penambahan kolom tanggal_pengajuan pada tabel peer_review
 ALTER TABLE public.peer_review 
 ADD COLUMN IF NOT EXISTS tanggal_pengajuan DATE DEFAULT CURRENT_DATE;
 

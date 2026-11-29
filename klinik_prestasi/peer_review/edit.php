@@ -1,5 +1,7 @@
 <?php
 include '../config/db.php';
+require_once '../config/crypto.php';
+require_once '../config/audit.php';
 include '../layout/header.php';
 wajibRole(['admin', 'mentor']);
 
@@ -19,6 +21,10 @@ if (!$data) {
     exit;
 }
 
+if (!empty($data['hasil_review'])) {
+    $data['hasil_review'] = decryptData((string)$data['hasil_review']);
+}
+
 if (hasRole('mentor')) {
     header("Location: detail.php?id=" . urlencode($id));
     exit;
@@ -36,7 +42,7 @@ $mentor_list = pg_query_params($conn, "
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $status       = $_POST['status'];
-    $hasil        = $_POST['hasil'];
+    $hasil        = encryptData(trim((string)($_POST['hasil'] ?? '')));
     $id_mentor    = !empty($_POST['id_mentor']) ? $_POST['id_mentor'] : null;
     $tanggal_auto = ($status === 'Waiting') ? null : ($data['tanggal_review'] ?: date('Y-m-d'));
 
@@ -47,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     );
 
     if ($update) {
+        catatAuditLog($conn, 'UPDATE_REVIEW', 'PEER_REVIEW', $id, "Memperbarui penugasan/status review ($status)");
         echo "<script>alert('Status dan penugasan review berhasil diperbarui!'); window.location='index.php';</script>";
     } else {
         echo "<div style='background:#fef2f2; color:#dc2626; padding:12px; border-radius:8px; margin-bottom:16px;'>Error: " . htmlspecialchars(pg_last_error($conn)) . "</div>";

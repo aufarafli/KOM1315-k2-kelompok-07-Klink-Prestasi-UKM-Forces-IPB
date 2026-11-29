@@ -1,5 +1,6 @@
 <?php
 include '../config/db.php';
+require_once '../config/crypto.php';
 include '../layout/header.php';
 wajibRole('admin');
 
@@ -58,7 +59,7 @@ $q_mhs = pg_query($conn, "
             <td><?= htmlspecialchars($row['nama']) ?></td>
             <td><?= htmlspecialchars($row['nim']) ?></td>
             <td><?= htmlspecialchars($row['jabatan'] ?? '-') ?></td>
-            <td><?= htmlspecialchars($row['kontak']) ?></td>
+            <td><?= htmlspecialchars(decryptData($row['kontak'])) ?></td>
             <td>
                 <a href="edit.php?nim=<?= trim($row['nim']) ?>" class="btn btn-blue">Edit</a>
             </td>
@@ -90,7 +91,7 @@ $q_mhs = pg_query($conn, "
             <td><?= htmlspecialchars($row['nama']) ?></td>
             <td><?= htmlspecialchars($row['nim']) ?></td>
             <td><span style="background: #eff6ff; color: #2563eb; padding: 2px 8px; border-radius: 5px; font-size: 12px; font-weight: 600;"><?= htmlspecialchars($row['bidang_keahlian'] ?? '-') ?></span></td>
-            <td><?= htmlspecialchars($row['kontak']) ?></td>
+            <td><?= htmlspecialchars(decryptData($row['kontak'])) ?></td>
             <td style="white-space: nowrap;">
                 <a href="edit.php?nim=<?= trim($row['nim']) ?>" class="btn btn-blue">Edit</a>
                 <a href="delete.php?nim=<?= trim($row['nim']) ?>" class="btn btn-red" onclick="return confirm('Yakin ingin menghapus Mentor <?= htmlspecialchars(addslashes($row['nama'])) ?>? Penugasan review mentor ini akan dikembalikan ke status Menunggu Admin.');">Hapus</a>
@@ -121,7 +122,7 @@ $q_mhs = pg_query($conn, "
             <td><strong><?= $row['id_user'] ? htmlspecialchars(trim($row['id_user'])) : '-' ?></strong></td>
             <td><?= htmlspecialchars($row['nama']) ?></td>
             <td><?= htmlspecialchars($row['nim']) ?></td>
-            <td><?= htmlspecialchars($row['kontak']) ?></td>
+            <td><?= htmlspecialchars(decryptData($row['kontak'])) ?></td>
             <td style="white-space: nowrap;">
                 <a href="edit.php?nim=<?= trim($row['nim']) ?>" class="btn btn-blue">Edit</a>
                 <a href="delete.php?nim=<?= trim($row['nim']) ?>" class="btn btn-red" onclick="return confirm('Yakin ingin menghapus Mahasiswa <?= htmlspecialchars(addslashes($row['nama'])) ?> beserta seluruh karya dan riwayat review-nya?');">Hapus</a>

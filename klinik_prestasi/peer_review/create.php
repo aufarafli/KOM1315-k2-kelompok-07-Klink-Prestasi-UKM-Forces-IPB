@@ -1,5 +1,6 @@
 <?php
 include '../config/db.php';
+require_once '../config/audit.php';
 include '../layout/header.php';
 wajibRole(['admin', 'mahasiswa']);
 
@@ -91,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $res = pg_query_params($conn, $query, array($id_review, $id_karya, $id_layanan, $id_mentor, $status, $tanggal_pengajuan));
 
     if ($res) {
+        catatAuditLog($conn, 'CREATE_REVIEW', 'PEER_REVIEW', $id_review, "Mengajukan peer review karya $id_karya");
         echo "<script>alert('Pengajuan review untuk karya $id_karya berhasil dikirim pada tanggal $tanggal_pengajuan!'); window.location='index.php';</script>";
     } else {
         echo "<div style='background:#fef2f2; color:#dc2626; padding:12px; border-radius:8px; margin-bottom:16px;'>Gagal: " . htmlspecialchars(pg_last_error($conn)) . "</div>";

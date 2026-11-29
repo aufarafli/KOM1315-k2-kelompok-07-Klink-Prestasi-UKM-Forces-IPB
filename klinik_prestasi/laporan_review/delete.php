@@ -1,5 +1,7 @@
 <?php
 include '../config/db.php';
+require_once __DIR__ . '/../config/auth.php';
+wajibRole(['admin', 'mentor']);
 
 if (isset($_GET['id'])) {
     $id = $_GET['id'];

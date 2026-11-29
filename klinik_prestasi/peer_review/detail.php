@@ -1,5 +1,7 @@
 <?php
 include '../config/db.php';
+require_once '../config/crypto.php';
+require_once '../config/audit.php';
 include '../layout/header.php';
 wajibRole(['admin', 'mentor', 'mahasiswa']);
 
@@ -41,6 +43,10 @@ if (!$data) {
     exit;
 }
 
+if (!empty($data['hasil_review'])) {
+    $data['hasil_review'] = decryptData((string)$data['hasil_review']);
+}
+
 if (hasRole('mahasiswa') && trim((string)($data['id_penulis'] ?? '')) !== trim((string)$_SESSION['user_id'])) {
     echo "<script>alert('Akses Ditolak! Anda hanya dapat melihat detail review karya milik sendiri.'); window.location='index.php';</script>";
     exit;
@@ -56,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && hasRole('mentor')) {
     if (!in_array($status_baru, ['Revision', 'Finished'], true)) {
         $status_baru = 'Finished';
     }
-    $hasil_baru   = trim((string)($_POST['hasil_review'] ?? ''));
+    $hasil_baru   = encryptData(trim((string)($_POST['hasil_review'] ?? '')));
     $tanggal_auto = date('Y-m-d');
 
     $update = pg_query_params(
@@ -66,6 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && hasRole('mentor')) {
     );
 
     if ($update) {
+        catatAuditLog($conn, 'REVIEW_SUBMIT', 'PEER_REVIEW', $id, "Mentor menyimpan evaluasi status $status_baru");
         echo "<script>alert('Evaluasi berhasil disimpan dengan status: $status_baru pada tanggal $tanggal_auto!'); window.location='index.php';</script>";
         exit;
     } else {
@@ -80,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && hasRole('admin')) {
     if (!in_array($status_baru, ['Waiting', 'Revision', 'Finished'], true)) {
         $status_baru = 'Waiting';
     }
-    $hasil_baru   = trim((string)($_POST['hasil_review'] ?? ''));
+    $hasil_baru   = encryptData(trim((string)($_POST['hasil_review'] ?? '')));
     $tanggal_auto = ($status_baru === 'Waiting') ? null : (!empty($data['tanggal_review']) ? $data['tanggal_review'] : date('Y-m-d'));
 
     $update = pg_query_params(
@@ -90,6 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && hasRole('admin')) {
     );
 
     if ($update) {
+        catatAuditLog($conn, 'UPDATE_REVIEW', 'PEER_REVIEW', $id, "Admin memperbarui penugasan/status review ($status_baru)");
         echo "<script>alert('Perubahan data review berhasil disimpan!'); window.location='index.php';</script>";
         exit;
     } else {

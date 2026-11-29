@@ -1,6 +1,7 @@
 <?php
 include '../config/db.php';
 require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../config/audit.php';
 wajibRole('admin');
 
 $nim = trim($_GET['nim'] ?? '');
@@ -64,6 +65,7 @@ if ($ok) {
 
 if ($ok) {
     pg_query($conn, "COMMIT");
+    catatAuditLog($conn, 'DELETE_USER', 'MAHASISWA', $nim, "Menghapus pengguna $nama ($nim)");
     echo "<script>alert('Data pengguna ($nama) berhasil dihapus!'); window.location='index.php';</script>";
 } else {
     pg_query($conn, "ROLLBACK");

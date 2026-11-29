@@ -1,5 +1,7 @@
 <?php
 include '../config/db.php';
+require_once '../config/crypto.php';
+require_once '../config/audit.php';
 include '../layout/header.php';
 wajibRole('admin');
 
@@ -50,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $nama          = trim($_POST['nama']);
     $nim           = strtoupper(trim($_POST['nim']));
     $angkatan      = strtoupper(substr($nim, 0, 3));
-    $kontak        = trim($_POST['kontak']);
+    $kontak_plain  = trim($_POST['kontak']);
+    $kontak        = encryptData($kontak_plain);
     $password_raw  = $_POST['password'];
     $password_hash = password_hash($password_raw, PASSWORD_DEFAULT);
 
@@ -73,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if ($res_mhs && $res_user && $res_role) {
         pg_query($conn, "COMMIT");
+        catatAuditLog($conn, 'CREATE_USER', 'MAHASISWA', $id_user, "Menambah akun $role_akun ($nim)");
         echo "<script>alert('Akun baru berhasil ditambahkan dengan ID: $id_user'); window.location='index.php';</script>";
     } else {
         pg_query($conn, "ROLLBACK");

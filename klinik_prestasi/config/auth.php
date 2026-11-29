@@ -49,8 +49,14 @@ function hasRole($roles): bool {
 }
 
 function wajibRole($roles): void {
-    global $base_path;
+    global $base_path, $conn;
     if (!hasRole($roles)) {
+        if (isset($conn) && $conn) {
+            require_once __DIR__ . '/audit.php';
+            $uri = (string)($_SERVER['REQUEST_URI'] ?? '');
+            catatAuditLog($conn, 'ACCESS_DENIED', 'AUTH', null, 'Percobaan akses tanpa izin ke ' . $uri);
+        }
+        http_response_code(403);
         echo "<script>alert('Akses Ditolak! Anda tidak memiliki izin untuk halaman ini.'); window.location='" . $base_path . "index.php';</script>";
         exit;
     }
