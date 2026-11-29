@@ -107,7 +107,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Login — Klinik Prestasi UKM Forces IPB</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
@@ -117,14 +119,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             align-items: center;
             justify-content: center;
             padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        .wave-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            will-change: transform;
         }
         .login-card {
+            position: relative;
+            z-index: 1;
             background: #ffffff;
             width: 100%;
             max-width: 420px;
             padding: 36px 32px;
             border-radius: 14px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
         }
         .badge-kp {
             display: inline-block;
@@ -147,6 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 14px;
             margin-bottom: 16px;
             font-family: inherit;
+            background: #ffffff;
         }
         input:focus {
             outline: none;
@@ -175,17 +195,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 13px;
             margin-bottom: 18px;
         }
-        .hint-box {
-            margin-top: 22px;
-            padding-top: 16px;
-            border-top: 1px dashed #e2e8f0;
-            font-size: 12px;
-            color: #64748b;
-            line-height: 1.7;
-        }
     </style>
 </head>
 <body>
+    <svg id="waveBg" class="wave-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <linearGradient id="progressiveStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
+                <stop offset="55%" stop-color="#ffffff" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04" />
+            </linearGradient>
+        </defs>
+
+        <path d="M -120 930 C 220 810, 520 1050, 920 880 C 1180 770, 1340 830, 1560 750"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="11.5" stroke-linecap="round" />
+        <path d="M -120 855 C 240 735, 540 975, 940 805 C 1200 695, 1340 755, 1560 675"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="10" stroke-linecap="round" />
+        <path d="M -120 780 C 260 660, 560 900, 960 730 C 1220 620, 1340 680, 1560 600"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="8.5" stroke-linecap="round" />
+        <path d="M -120 705 C 280 585, 580 825, 980 655 C 1240 545, 1340 605, 1560 525"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="7.2" stroke-linecap="round" />
+        <path d="M -120 630 C 300 510, 600 750, 1000 580 C 1260 470, 1340 530, 1560 450"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="6" stroke-linecap="round" />
+        <path d="M -120 555 C 320 435, 620 675, 1020 505 C 1280 395, 1340 455, 1560 375"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="4.9" stroke-linecap="round" />
+        <path d="M -120 480 C 340 360, 640 600, 1040 430 C 1300 320, 1340 380, 1560 300"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="3.9" stroke-linecap="round" />
+        <path d="M -120 405 C 360 285, 660 525, 1060 355 C 1320 245, 1340 305, 1560 225"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="3" stroke-linecap="round" />
+        <path d="M -120 330 C 380 210, 680 450, 1080 280 C 1340 170, 1360 230, 1560 150"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M -120 255 C 400 135, 700 375, 1100 205 C 1360 95, 1380 155, 1560 75"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M -120 180 C 420 60, 720 300, 1120 130 C 1380 20, 1400 80, 1560 0"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="1.15" stroke-linecap="round" />
+        <path d="M -120 105 C 440 -15, 740 225, 1140 55 C 1400 -55, 1420 5, 1560 -75"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="0.85" stroke-linecap="round" />
+        <path d="M -120 30 C 460 -90, 760 150, 1160 -20 C 1420 -130, 1440 -70, 1560 -150"
+              fill="none" stroke="url(#progressiveStroke)" stroke-width="0.65" stroke-linecap="round" />
+    </svg>
+
     <div class="login-card">
         <span class="badge-kp">UKM FORCES IPB</span>
         <h1>Masuk ke Klinik Prestasi</h1>
@@ -205,5 +254,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <button type="submit">Masuk ke Sistem</button>
         </form>
     </div>
+
+    <script>
+        (function () {
+            const wave = document.getElementById('waveBg');
+            if (!wave) return;
+
+            let ticking = false;
+            function updateWaveScroll() {
+                const y = window.scrollY || window.pageYOffset || 0;
+                wave.style.transform = `translate3d(0, ${y * 0.25}px, 0)`;
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!ticking) {
+                    window.requestAnimationFrame(updateWaveScroll);
+                    ticking = true;
+                }
+            }, { passive: true });
+        })();
+    </script>
 </body>
 </html>
