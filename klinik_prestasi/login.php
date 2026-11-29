@@ -197,20 +197,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form action="" method="POST" autocomplete="off">
             <label for="login_id">NIM atau ID User</label>
-            <input type="text" id="login_id" name="login_id" required placeholder="Contoh: A001, M001, atau U001" autocomplete="off" autofocus>
+            <input type="text" id="login_id" name="login_id" required placeholder="Contoh: U001" autocomplete="off" autofocus>
 
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required placeholder="Masukkan password" autocomplete="new-password">
 
             <button type="submit">Masuk ke Sistem</button>
         </form>
-
-        <div class="hint-box">
-            <strong>Format ID User Pengguna:</strong><br>
-            &bull; Admin: <code>A001</code> (Awalan <strong>A</strong> + 3 digit angka ID Anda)<br>
-            &bull; Mentor: <code>M001</code> (Awalan <strong>M</strong> + 3 digit angka ID Anda)<br>
-            &bull; Mahasiswa: <code>U001</code> (Awalan <strong>U</strong> + 3 digit angka Anda)<br>
-        </div>
     </div>
 </body>
 </html>
