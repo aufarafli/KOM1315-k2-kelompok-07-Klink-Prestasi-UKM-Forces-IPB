@@ -68,8 +68,7 @@ openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
   -subj "/C=ID/ST=Jawa Barat/L=Bogor/O=UKM Forces IPB/OU=Klinik Prestasi/CN=localhost" \
   -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
-# 4. Jalankan stack (pindah ke folder root docker-compose.yml)
-cd ..
+# 4. Jalankan stack Docker Compose
 docker compose up -d --build
 
 # 5. Akses aplikasi
@@ -149,7 +148,7 @@ Apache mod_ssl dengan sertifikat self-signed RSA-2048, berlaku 365 hari. Port `8
 Test suite ada di `tests/run_tests.sh`:
 
 ```bash
-bash Kelompok7-KI-K2/tests/run_tests.sh
+bash tests/run_tests.sh
 ```
 
 Hasil: 16 dari 16 test PASS.

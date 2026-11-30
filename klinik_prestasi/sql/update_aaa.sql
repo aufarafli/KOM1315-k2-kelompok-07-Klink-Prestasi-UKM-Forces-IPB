@@ -6,6 +6,11 @@
 ALTER TABLE public.user_member
 ADD COLUMN IF NOT EXISTS password VARCHAR(255);
 
+-- Set password default ('password123', bcrypt) untuk akun seed yang belum memiliki password
+UPDATE public.user_member
+SET password = COALESCE(password, '$2y$10$k8/Bm4yGJF8c6DqCIwlX.uQdOTCpjaBmjGTOC4OcGgAfMF.5HTNK.')
+WHERE password IS NULL;
+
 -- 1b. Perluasan kolom kontak pada tabel mahasiswa agar menampung ciphertext AES-256-GCM
 ALTER TABLE public.mahasiswa
 ALTER COLUMN kontak TYPE TEXT;

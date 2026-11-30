@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-klinikprestasi}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./klinik_prestasi/klinikprestasi.sql:/docker-entrypoint-initdb.d/01-klinikprestasi.sql:ro
+      - ./klinik_prestasi/sql/update_aaa.sql:/docker-entrypoint-initdb.d/02-update_aaa.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-klinikprestasi}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+      - "8443:443"
+    env_file:
+      - ./.env
+    volumes:
+      - ./klinik_prestasi:/var/www/html
+      - ./certs:/etc/apache2/certs:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-klinikprestasi}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+
+volumes:
+  pgdata:

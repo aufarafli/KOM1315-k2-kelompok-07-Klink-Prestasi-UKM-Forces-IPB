@@ -3,7 +3,7 @@ set -euo pipefail
 
 BASE_HTTPS="https://localhost:8443"
 BASE_HTTP="http://localhost:8000"
-COMPOSE_DIR="/home/kemas/ki-kelompok"
+COMPOSE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PASS=0
 FAIL=0
 
@@ -112,7 +112,7 @@ printf("Bcrypt password_verify         : %.2f ms\n", ($t5-$t4)/1e6);
 
 echo ""
 echo "=== 4. CONTAINER RESOURCE USAGE ==="
-docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}" ki-kelompok-web-1 ki-kelompok-db-1
+docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}" $(docker compose ps -q)
 
 echo ""
 echo "Summary: PASS=$PASS, FAIL=$FAIL"
