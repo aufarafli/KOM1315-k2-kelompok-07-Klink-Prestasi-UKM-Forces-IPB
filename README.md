@@ -216,3 +216,8 @@ psql -U postgres -d klinikprestasi -c \
 Alur request: browser → Apache (HTTPS/TLS 8443) → PHP. Di PHP, tiga modul keamanan jalan berurutan: Authentication (`password_verify` bcrypt), Authorization (`hasRole`/`wajibRole`), lalu Accounting (`catatAuditLog`). Enkripsi at rest (`encryptData` AES-256-GCM) dipakai sebelum data sensitif ditulis ke PostgreSQL.
 
 Di database, password tersimpan sebagai hash bcrypt `$2y$`, kolom `mahasiswa.kontak` dan `peer_review.hasil_review` tersimpan dalam format `ENC:v1:` AES-256-GCM, dan semua aksi terekam di tabel `audit_log`.
+
+## Link Video Demo
+
+Google Drive: https://drive.google.com/drive/folders/1yVPYeuoUzikAecj8V9ky17ySn_EoEbzt
+Youtube: https://youtu.be/dKKo4jr2_Sk
