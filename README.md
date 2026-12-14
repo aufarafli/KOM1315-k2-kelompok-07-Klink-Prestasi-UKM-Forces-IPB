@@ -220,4 +220,5 @@ Di database, password tersimpan sebagai hash bcrypt `$2y$`, kolom `mahasiswa.kon
 ## Link Video Demo
 
 Google Drive: https://drive.google.com/drive/folders/1yVPYeuoUzikAecj8V9ky17ySn_EoEbzt
+
 Youtube: https://youtu.be/dKKo4jr2_Sk
